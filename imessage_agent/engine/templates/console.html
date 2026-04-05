@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>iMessage Agent — Console</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #1a1a1a; background: #f4f4f5; }
+    body { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { font-size: 1.25rem; }
+    .card { background: #fff; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1rem; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    th, td { text-align: left; padding: 0.5rem 0.35rem; border-bottom: 1px solid #eee; vertical-align: top; }
+    th { color: #666; font-weight: 600; }
+    code { font-size: 0.75rem; word-break: break-all; }
+    .muted { color: #666; font-size: 0.875rem; }
+    .ok { color: #0a0; } .no { color: #c00; }
+    form.inline { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; }
+    input[type="number"] { width: 5rem; padding: 0.35rem; }
+    button { padding: 0.4rem 0.75rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Agent console</h1>
+  <p class="muted">HTTP Basic auth · Local engine · See <code>docs/implementation.md</code></p>
+
+  <div class="card">
+    <h2>Usage (estimated)</h2>
+    <p>Total spend (tracked): <strong>${{ (total_usd|float)|round(4) }}</strong></p>
+    <p class="muted">Token totals are input+output summed from API responses; rates in <code>engine/pricing.py</code>.</p>
+  </div>
+
+  <div class="card">
+    <h2>Display limit</h2>
+    <form class="inline" method="post" action="/console/max_threads">
+      <label>Max threads to show</label>
+      <input type="number" name="max_threads" min="1" max="200" value="{{ max_threads }}"/>
+      <button type="submit">Save</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Threads ({{ threads|length }})</h2>
+    {% if not threads %}
+    <p class="muted">No threads yet.</p>
+    {% else %}
+    <table>
+      <thead>
+        <tr>
+          <th>Display</th>
+          <th>Admin</th>
+          <th>Approval</th>
+          <th>GUID (truncated)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in threads %}
+        <tr>
+          <td>{{ t.display_name or "—" }}</td>
+          <td>{% if t.admin_present %}<span class="ok">yes</span>{% else %}<span class="no">no</span>{% endif %}</td>
+          <td>
+            {% if not t.approval_required %}<span class="muted">n/a</span>
+            {% elif t.approval_granted %}<span class="ok">granted</span>
+            {% else %}<span class="no">pending</span>{% endif %}
+          </td>
+          <td><code>{{ t.chat_guid[:56] }}…</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endif %}
+  </div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "imessage-agent"
+version = "0.1.0"
+description = "iMessage agent: thin bridge (Agent Mac) + engine (dev Mac) with Claude"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+  "anthropic>=0.40.0",
+  "eval-type-backport>=0.2.0",
+  "fastapi>=0.115.0",
+  "httpx>=0.27.0",
+  "jinja2>=3.1.4",
+  "pydantic>=2.9.0",
+  "pydantic-settings>=2.6.0",
+  "python-multipart>=0.0.9",
+  "uvicorn[standard]>=0.32.0",
+]
+
+[project.optional-dependencies]
+dev = [
+  "ruff>=0.8.0",
+]
+
+[project.scripts]
+imessage-bridge = "imessage_agent.bridge.main:run"
+imessage-engine = "imessage_agent.engine.main:run"
+
+[tool.hatch.build.targets.wheel]
+packages = ["imessage_agent"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
